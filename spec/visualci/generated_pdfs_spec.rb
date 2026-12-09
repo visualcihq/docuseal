@@ -12,6 +12,8 @@ RSpec.describe 'Generated PDFs', if: ENV['VISUALCI_DIR'].present? do
   before do
     create(:encrypted_config, key: EncryptedConfig::ESIGN_CERTS_KEY,
                               value: GenerateCertificate.call.transform_values(&:to_pem))
+    # Prints the signer name and the document ID next to each signature.
+    AccountConfig.create!(account:, key: AccountConfig::WITH_SIGNATURE_ID, value: true)
   end
 
   def image_attachment(submitter)
@@ -42,6 +44,9 @@ RSpec.describe 'Generated PDFs', if: ENV['VISUALCI_DIR'].present? do
       template = create(:template, account:, author: user, name: 'Lease Agreement', submitter_count: 2,
                                    except_field_types: %w[payment file stamp])
 
+      template.submitters.first['name'] = 'השוכר'
+      template.submitters.last['name'] = 'Landlord'
+
       # The factory puts both parties' fields in the same places: move the second party's down the page.
       second_party_uuid = template.submitters.last['uuid']
       template.fields.each do |field|
@@ -70,6 +75,13 @@ RSpec.describe 'Generated PDFs', if: ENV['VISUALCI_DIR'].present? do
 
         submitter.update!(values: values.compact, completed_at: Time.current + index.minutes,
                           ip: '203.0.113.10', ua: 'Mozilla/5.0 (VisualCI demo)')
+
+        %w[view_form complete_form].each_with_index do |event_type, i|
+          create(:submission_event, submission:, submitter:, event_type:,
+                                    event_timestamp: Time.current + index.minutes - (1 - i).minutes,
+                                    data: { ip: '203.0.113.10', ua: 'Mozilla/5.0 (VisualCI demo)',
+                                            sid: "visualci#{index}", uid: 1000 + index })
+        end
       end
 
       Submissions.maybe_update_completed_at(submission)
