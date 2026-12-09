@@ -355,7 +355,7 @@ module Submissions
                     "#{"#{I18n.t('reason')}: " if reason_value}#{reason_value || I18n.t('digitally_signed_by')} " \
                     "#{submitter.name}#{" <#{submitter.email}>" if submitter.email.present?}"
 
-                  "#{TextUtils.maybe_rtl_reverse(reason_line)}\n" \
+                  "#{reason_line}\n" \
                     "#{I18n.l(signature_timestamp.in_time_zone(timezone), format: time_format)} " \
                     "#{TimeUtils.timezone_abbr(timezone, signature_timestamp)}"
                 else
@@ -518,7 +518,7 @@ module Submissions
               end
 
               acc << HexaPDF::Layout::TextFragment.create(
-                "#{TextUtils.maybe_rtl_reverse(attachment.filename.to_s)}\n", font:, font_size:
+                "#{attachment.filename}\n", font:, font_size:
               )
             end
 
