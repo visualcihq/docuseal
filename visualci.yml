@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://visualci.com/visualci.schema.json
+project: visualcihq/docuseal
+threshold: 0.1
+ignore:
+  # The audit trail prints the SHA256 of the signed result, which changes with each run's signing certificate.
+  - snapshots: "audit-trail"
+    pdf_text_patterns:
+      - '^[A-Za-z0-9_-]{43}=$'
