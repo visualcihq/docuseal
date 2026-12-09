@@ -16,8 +16,12 @@ RSpec.describe 'Generated PDFs', if: ENV['VISUALCI_DIR'].present? do
     AccountConfig.create!(account:, key: AccountConfig::WITH_SIGNATURE_ID, value: true)
   end
 
+  # The ID printed next to each signature is the attachment's UUID: give each one a fixed UUID so the
+  # signed documents are the same on every run.
   def image_attachment(submitter)
+    @attachment_count = (@attachment_count || 0) + 1
     ActiveStorage::Attachment.create!(
+      uuid: format('00000000-0000-4000-8000-%012d', @attachment_count),
       blob: ActiveStorage::Blob.create_and_upload!(io: Rails.root.join('spec/fixtures/sample-image.png').open,
                                                    filename: 'sample-image.png', content_type: 'image/png'),
       name: :attachments,
